@@ -1,61 +1,15 @@
-const express = require("express");
 const request = require("supertest");
 const app = require("../../app");
 const UserRepo = require("../../repos/user-repo");
-const pool = require("../../pool");
-const { randomBytes } = require("crypto");
-const { default: migrate } = require("node-pg-migrate");
-const format = require("pg-format");
+const Context = require("../context");
+
+let context;
 
 beforeAll(async () => {
-  // randomly generated role name to ensure test isolation
-  const roleName = `test_role_${randomBytes(8).toString("hex")}`;
-  // connect to PG as usual
-  await pool.connect({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-  });
-  // Create a new role
-  await pool.query(
-    format(`CREATE ROLE %I WITH LOGIN PASSWORD '%I';`, roleName, roleName),
-  );
-  // Create a schema with the same name
-  await pool.query(
-    format(`CREATE SCHEMA %I AUTHORIZATION %I;`, roleName, roleName),
-  );
-  // Disconnect from PG
-  await pool.close();
-  // Run our migrations against the new database
-  await migrate({
-    schema: roleName,
-    direction: "up",
-    log: () => {},
-    noLock: true,
-    dir: "migrations",
-    databaseUrl: {
-      host: process.env.DB_HOST,
-      port: process.env.DB_PORT,
-      user: roleName,
-      password: roleName,
-      database: process.env.DB_NAME,
-    },
-  });
-  // Connect to the new database with the new role
-  await pool.connect({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    user: roleName,
-    password: roleName,
-    database: process.env.DB_NAME,
-  });
+  context = await Context.build();
 });
 
-afterAll(() => {
-  return pool.close();
-});
+afterAll(() => context.close());
 
 it("create a user", async () => {
   const startingCount = await UserRepo.count();
