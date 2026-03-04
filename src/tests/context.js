@@ -84,6 +84,24 @@ class Context {
 
     await pool.close();
   }
+
+  /**
+   * Reset the state of the current schema by truncating all tables.
+   * Useful for test suites that want to reuse the same context across multiple
+   * tests but need to ensure a clean slate for each one.
+   * @returns {Promise<void>}
+   */
+  async reset() {
+    const { rows } = await pool.query(
+      `SELECT tablename FROM pg_tables WHERE schemaname = current_schema();`,
+    );
+    const tableNames = rows.map((r) => format.ident(r.tablename)).join(", ");
+    if (tableNames.length > 0) {
+      await pool.query(
+        `TRUNCATE TABLE ${tableNames} RESTART IDENTITY CASCADE;`,
+      );
+    }
+  }
 }
 
 module.exports = Context;
