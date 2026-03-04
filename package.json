@@ -1,0 +1,30 @@
+{
+  "name": "social-repo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "dotenv -e .env node index.js",
+    "dev": "dotenv -e .env nodemon index.js",
+    "migrate": "node-pg-migrate",
+    "migrate:test": "dotenv -e .env.test node-pg-migrate",
+    "test": "dotenv -e .env.test jest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dedent": "^1.7.0",
+    "dotenv-cli": "^11.0.0",
+    "express": "^5.1.0",
+    "jest": "^30.2.0",
+    "node-pg-migrate": "^7.9.1",
+    "nodemon": "^3.1.10",
+    "pg": "^8.19.0",
+    "pg-format": "^1.0.4",
+    "supertest": "^7.1.4"
+  },
+  "devDependencies": {
+    "baseline-browser-mapping": "^2.10.0"
+  }
+}
